@@ -1,6 +1,6 @@
 """Google Docs fetching and parsing with multi-tab support.
 
-Adapted from bidview-posting. Requires service account at ~/.claude/credentials/google-service-account.json.
+Requires a Google service account JSON key file.
 """
 
 import os
@@ -13,11 +13,14 @@ def _get_service():
     from google.oauth2.service_account import Credentials
     from googleapiclient.discovery import build
 
-    sa_path = Path.home() / ".claude" / "credentials" / "google-service-account.json"
+    sa_path = Path(os.environ.get(
+        "GOOGLE_SERVICE_ACCOUNT",
+        Path.home() / "google-service-account.json"
+    ))
     if not sa_path.exists():
         raise FileNotFoundError(
             f"Service account not found at {sa_path}\n"
-            "Google Docs parsing requires a service account JSON file."
+            "Set GOOGLE_SERVICE_ACCOUNT env var or place google-service-account.json in your home directory."
         )
 
     creds = Credentials.from_service_account_file(
